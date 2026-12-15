@@ -86,7 +86,7 @@
                 android:id="@+id/bookNowBtn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/book_ride_btn"
+                android:text="@string/book_now_btn"
                 android:backgroundTint="@color/navy_primary"
                 android:textColor="@color/beige_light" />
 

@@ -50,7 +50,7 @@
     <string name="no_hotels_found">No hotels found nearby.</string>
     <string name="dot_separator"> • </string>
     <string name="amenities">Amenities:</string>
-    <string name="book_ride_btn">Book Ride</string>
+    <string name="book_now_btn">Book Now</string>
     <string name="directions">Directions</string>
     <string name="call">Call</string>
 </resources>
