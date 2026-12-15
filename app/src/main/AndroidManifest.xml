@@ -107,6 +107,24 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- ⬇️⬇️⬇️ NEW: Hotel Feature Activities ⬇️⬇️⬇️ -->
+
+        <!-- Hotel Finder Activity (hotel list / nearby search) -->
+        <activity
+            android:name=".HotelFinderActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="Find Hotels" />
+
+        <!-- Hotel Booking Activity (booking form) -->
+        <activity
+            android:name=".HotelBookingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="Book Hotel" />
+
+        <!-- ⬆️⬆️⬆️ NEW: Hotel Feature Activities ⬆️⬆️⬆️ -->
+
         <!-- Journey Timer Activity -->
         <activity
             android:name=".JourneyTimerActivity"

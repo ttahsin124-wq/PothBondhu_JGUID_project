@@ -87,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         val cardJourney = findViewById<CardView>(R.id.cardJourney)
         val cardBloodBank = findViewById<CardView>(R.id.cardBloodBank)
         val cardRide = findViewById<CardView>(R.id.cardRide)
+        val cardHotels = findViewById<CardView>(R.id.cardHotels)   // NEW
 
         val contactCount = findViewById<TextView>(R.id.contactCount)
         val crashStatus = findViewById<TextView>(R.id.crashStatus)
@@ -96,32 +97,28 @@ class MainActivity : AppCompatActivity() {
         val allergies = findViewById<TextView>(R.id.allergies)
 
         loadUserData(userName, userLocation, bloodGroup, allergies, contactCount)
-
         loadEmergencyContacts()
 
         val isCrashDetectionOn = getSharedPreferences("app_prefs", MODE_PRIVATE)
             .getBoolean("crash_detection_enabled", true)
         crashStatus.text = if (isCrashDetectionOn) "● On" else "○ Off"
-        crashStatus.setTextColor(if (isCrashDetectionOn)
-            android.graphics.Color.parseColor("#4CAF50")
-        else android.graphics.Color.parseColor("#F44336"))
+        crashStatus.setTextColor(
+            if (isCrashDetectionOn)
+                android.graphics.Color.parseColor("#4CAF50")
+            else
+                android.graphics.Color.parseColor("#F44336")
+        )
 
-        if (isCrashDetectionOn) {
-            startCrashDetectionService()
-        }
+        if (isCrashDetectionOn) startCrashDetectionService()
 
-        sosFab.setOnClickListener {
-            showSOSConfirmationDialog()
-        }
+        sosFab.setOnClickListener { showSOSConfirmationDialog() }
 
         addContactButton.setOnClickListener {
             showProfileFragment()
             Toast.makeText(this, "Go to Profile tab to add emergency contacts", Toast.LENGTH_SHORT).show()
         }
 
-        cardSos.setOnClickListener {
-            showSOSConfirmationDialog()
-        }
+        cardSos.setOnClickListener { showSOSConfirmationDialog() }
 
         cardCrash.setOnClickListener {
             showProfileFragment()
@@ -146,6 +143,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, RideBookingActivity::class.java))
         }
 
+        // NEW: Hotels
+        cardHotels.setOnClickListener {
+            startActivity(Intent(this, HotelFinderActivity::class.java))
+        }
+
         setupBottomNavigation(bottomNavigation)
         showHomeContent()
         registerCrashReceiver()
@@ -166,7 +168,6 @@ class MainActivity : AppCompatActivity() {
                     bloodGroup.text = "Blood Group: ${user.bloodGroup.ifEmpty { "Not set" }}"
                     allergies.text = "Allergies: ${user.allergies.ifEmpty { "None" }}"
                     userLocation.text = user.location.ifEmpty { "Dhaka, Bangladesh" }
-
                     Log.d("MainActivity", "User loaded: ${user.userName}, Location: ${user.location}")
                 } else {
                     Log.e("MainActivity", "Failed to load user profile")
@@ -207,13 +208,10 @@ class MainActivity : AppCompatActivity() {
             .setTitle("⚠️ CRASH DETECTED")
             .setMessage("$message\n\nSOS will be sent in 5 seconds unless you cancel.")
             .setPositiveButton("Cancel SOS") { _, _ ->
-                val cancelIntent = Intent("CRASH_CANCELLED")
-                sendBroadcast(cancelIntent)
+                sendBroadcast(Intent("CRASH_CANCELLED"))
                 Toast.makeText(this, "SOS cancelled", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Send SOS Now") { _, _ ->
-                sendSOS()
-            }
+            .setNegativeButton("Send SOS Now") { _, _ -> sendSOS() }
             .setCancelable(false)
             .show()
     }
@@ -229,9 +227,7 @@ class MainActivity : AppCompatActivity() {
                 MaterialAlertDialogBuilder(this)
                     .setTitle("No Emergency Contacts")
                     .setMessage("You haven't added any emergency contacts. Please add contacts in Profile first.")
-                    .setPositiveButton("Add Contacts") { _, _ ->
-                        showProfileFragment()
-                    }
+                    .setPositiveButton("Add Contacts") { _, _ -> showProfileFragment() }
                     .setNegativeButton("Cancel", null)
                     .show()
                 return@getEmergencyContacts
@@ -240,9 +236,7 @@ class MainActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle("🚨 SOS EMERGENCY 🚨")
                 .setMessage("This will send your live location to ${contacts.size} emergency contact(s).\n\nDo you want to proceed?")
-                .setPositiveButton("SEND SOS") { _, _ ->
-                    startSOSCountdown()
-                }
+                .setPositiveButton("SEND SOS") { _, _ -> startSOSCountdown() }
                 .setNegativeButton("Cancel", null)
                 .show()
         }
@@ -273,14 +267,12 @@ class MainActivity : AppCompatActivity() {
             override fun onTick(millisUntilFinished: Long) {
                 timeLeft = (millisUntilFinished / 1000).toInt()
                 timerText.text = "Sending SOS in $timeLeft seconds..."
-
                 when (timeLeft) {
                     5 -> sosMessage.text = "Get ready..."
                     3 -> sosMessage.text = "Stay calm. Help is coming."
                     1 -> sosMessage.text = "Sending SOS now..."
                 }
             }
-
             override fun onFinish() {
                 isSosActive = true
                 dialog.dismiss()
@@ -319,17 +311,13 @@ class MainActivity : AppCompatActivity() {
                         .setTitle("✅ SOS Sent Successfully")
                         .setMessage("Emergency alerts have been sent to ${contacts.size} contact(s).\n\nThey have received your live location with Google Maps link.")
                         .setPositiveButton("OK") { _, _ -> }
-                        .setNeutralButton("Share Again") { _, _ ->
-                            startSOSCountdown()
-                        }
+                        .setNeutralButton("Share Again") { _, _ -> startSOSCountdown() }
                         .show()
                 } else {
                     MaterialAlertDialogBuilder(this)
                         .setTitle("❌ SOS Failed")
                         .setMessage("Failed to send SOS: $message\n\nPlease check your connection and try again.")
-                        .setPositiveButton("Try Again") { _, _ ->
-                            startSOSCountdown()
-                        }
+                        .setPositiveButton("Try Again") { _, _ -> startSOSCountdown() }
                         .setNegativeButton("Cancel", null)
                         .show()
                 }
@@ -340,17 +328,9 @@ class MainActivity : AppCompatActivity() {
     private fun sendSOS() {
         authRepository.getEmergencyContacts { success, contacts ->
             if (success && contacts.isNotEmpty()) {
-                Toast.makeText(
-                    this,
-                    "🚨 SOS Sent to ${contacts.size} contacts!",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this, "🚨 SOS Sent to ${contacts.size} contacts!", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(
-                    this,
-                    "⚠️ No emergency contacts added. Please add contacts first.",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this, "⚠️ No emergency contacts added. Please add contacts first.", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -483,13 +463,14 @@ class MainActivity : AppCompatActivity() {
     private fun requestSmsPermission() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
             != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
+            ActivityCompat.requestPermissions(
+                this,
                 arrayOf(Manifest.permission.SEND_SMS),
-                SMS_PERMISSION_REQUEST)
+                SMS_PERMISSION_REQUEST
+            )
         }
     }
 
-    // ========== STEP 10: UPDATED BOTTOM NAVIGATION WITH ALERTS HISTORY ==========
     private fun setupBottomNavigation(bottomNavigation: BottomNavigationView) {
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -502,7 +483,6 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_alerts -> {
-                    // ========== UPDATED: Open Alert History Activity ==========
                     startActivity(Intent(this, AlertHistoryActivity::class.java))
                     true
                 }
