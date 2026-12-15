@@ -146,8 +146,13 @@ class HotelFinderActivity : AppCompatActivity() {
         scope.launch {
             try {
                 val hotels = withContext(Dispatchers.IO) {
-                    val json = OverpassClient.query(buildHotelQuery(lat, lon))
-                    parseHotels(json, lat, lon)
+                    try {
+                        parseHotels(OverpassClient.query(buildHotelQuery(lat, lon)), lat, lon)
+                    } catch (e: Exception) {
+                        // Public Overpass servers are often down or overloaded; Photon uses the same OSM data
+                        android.util.Log.w("HotelFinder", "Overpass failed, using Photon: ${e.message}")
+                        searchPhoton(lat, lon)
+                    }
                 }
 
                 progressBar.visibility = View.GONE
@@ -274,6 +279,37 @@ class HotelFinderActivity : AppCompatActivity() {
         }
 
         return hotels.sortedBy { it.distance }.take(60)
+    }
+
+    /** Fallback search. Photon has no phone, price or amenity data, only name, address and location. */
+    private suspend fun searchPhoton(userLat: Double, userLon: Double): List<Hotel> {
+        val json = OverpassClient.get(
+            "https://photon.komoot.io/api/?q=hotel&lat=$userLat&lon=$userLon&limit=50&osm_tag=tourism:hotel"
+        )
+        val features = JSONObject(json).optJSONArray("features") ?: return emptyList()
+        val hotels = mutableListOf<Hotel>()
+        for (i in 0 until features.length()) {
+            val f = features.getJSONObject(i)
+            val p = f.optJSONObject("properties") ?: continue
+            val coords = f.optJSONObject("geometry")?.optJSONArray("coordinates") ?: continue
+            val name = p.optString("name").takeIf { it.isNotBlank() } ?: continue
+            val lon = coords.getDouble(0)
+            val lat = coords.getDouble(1)
+            val distance = calculateDistance(userLat, userLon, lat, lon)
+            // Photon only biases by location, so drop results from other cities
+            if (distance > SEARCH_RADIUS_METERS * 4) continue
+            val address = listOf("housenumber", "street", "district", "city")
+                .map { p.optString(it) }.filter { it.isNotBlank() }
+                .joinToString(", ").ifBlank { "Near your location" }
+            hotels.add(
+                Hotel(
+                    id = p.optString("osm_id", "$lat,$lon"), name = name, address = address,
+                    latitude = lat, longitude = lon, rating = 0.0, pricePerNight = 0.0,
+                    phone = "", amenities = emptyList(), distance = distance, reviewCount = 0
+                )
+            )
+        }
+        return hotels.sortedBy { it.distance }
     }
 
     private fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

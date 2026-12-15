@@ -72,6 +72,8 @@ object OverpassClient {
                     if (!resp.isSuccessful) throw IOException("HTTP ${resp.code} from $mirror")
                     val text = resp.body?.string()
                         ?: throw IOException("Empty response from $mirror")
+                    // Broken mirrors answer HTTP 200 with an HTML error page, so check it is JSON
+                    if (!text.trimStart().startsWith("{")) throw IOException("Non-JSON response from $mirror")
                     return@withContext text
                 }
             } catch (e: Exception) {
@@ -84,5 +86,14 @@ object OverpassClient {
             "Could not reach the map servers. Check your internet connection and try again.",
             lastError
         )
+    }
+
+    /** Plain GET with the same client, for fallback APIs such as Photon. */
+    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
+        client.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code} from $url")
+            resp.body?.string() ?: throw IOException("Empty response from $url")
+        }
     }
 }
