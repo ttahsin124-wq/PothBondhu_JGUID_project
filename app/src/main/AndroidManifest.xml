@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- For crash detection (sensors) -->
@@ -106,6 +108,24 @@
             android:name=".RideBookingActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <!-- ⬇️⬇️⬇️ NEW: Hotel Feature Activities ⬇️⬇️⬇️ -->
+
+        <!-- Hotel Finder Activity (hotel list / nearby search) -->
+        <activity
+            android:name=".HotelFinderActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="Find Hotels" />
+
+        <!-- Hotel Booking Activity (booking form) -->
+        <activity
+            android:name=".HotelBookingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="Book Hotel" />
+
+        <!-- ⬆️⬆️⬆️ NEW: Hotel Feature Activities ⬆️⬆️⬆️ -->
 
         <!-- Journey Timer Activity -->
         <activity

@@ -39,7 +39,18 @@
     <string name="blood_bank">Blood Bank</string>
     <string name="blood_bank_desc">Search &amp; donate</string>
     <string name="book_ride">Book Ride</string>
+    <!-- Hotels -->
+    <string name="hotels">Hotels</string>
+    <string name="hotels_desc">Find &amp; Book</string>
     <string name="ride_desc">Pathao &amp; Uber</string>
 
     <string name="sos_button">SOS</string>
+
+    <string name="refresh">Refresh</string>
+    <string name="no_hotels_found">No hotels found nearby.</string>
+    <string name="dot_separator"> • </string>
+    <string name="amenities">Amenities:</string>
+    <string name="book_now_btn">Book Now</string>
+    <string name="directions">Directions</string>
+    <string name="call">Call</string>
 </resources>

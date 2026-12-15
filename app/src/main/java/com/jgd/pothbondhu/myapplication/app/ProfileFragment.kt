@@ -87,11 +87,7 @@ class ProfileFragment : Fragment() {
             addAction("CRASH_DETECTED")
             addAction("CRASH_CANCELLED")
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requireContext().registerReceiver(crashReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            requireContext().registerReceiver(crashReceiver, filter)
-        }
+        ContextCompat.registerReceiver(requireContext(), crashReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     private fun initializeViews(view: View) {
@@ -422,7 +418,7 @@ class ProfileFragment : Fragment() {
             .setTitle("⚠️ CRASH DETECTED")
             .setMessage("$message\n\nSOS will be sent in 5 seconds unless you cancel.")
             .setPositiveButton("Cancel SOS") { _, _ ->
-                val cancelIntent = Intent("CRASH_CANCELLED")
+                val cancelIntent = Intent("CRASH_CANCELLED").setPackage(requireContext().packageName)
                 requireContext().sendBroadcast(cancelIntent)
                 Toast.makeText(context, "SOS cancelled", Toast.LENGTH_SHORT).show()
             }
