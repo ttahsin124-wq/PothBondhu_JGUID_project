@@ -166,7 +166,7 @@ class CrashDetectionService : Service(), SensorEventListener {
         // Get current location for alert history
         getCurrentLocation { location ->
             // Show crash alert dialog via broadcast
-            val intent = Intent("CRASH_DETECTED")
+            val intent = Intent("CRASH_DETECTED").setPackage(packageName)
             intent.putExtra("message", "Vehicle crash detected. Starting SOS countdown.")
             sendBroadcast(intent)
 
@@ -184,6 +184,11 @@ class CrashDetectionService : Service(), SensorEventListener {
 
     // ========== NEW FUNCTION: Get Current Location for Alert ==========
     private fun getCurrentLocation(callback: (Location?) -> Unit) {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            callback(null)
+            return
+        }
         try {
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location ->

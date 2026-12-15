@@ -187,11 +187,7 @@ class MainActivity : AppCompatActivity() {
             addAction("CRASH_DETECTED")
             addAction("AUTO_SOS")
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(crashReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(crashReceiver, filter)
-        }
+        ContextCompat.registerReceiver(this, crashReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     private fun startCrashDetectionService() {
@@ -208,7 +204,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("⚠️ CRASH DETECTED")
             .setMessage("$message\n\nSOS will be sent in 5 seconds unless you cancel.")
             .setPositiveButton("Cancel SOS") { _, _ ->
-                sendBroadcast(Intent("CRASH_CANCELLED"))
+                sendBroadcast(Intent("CRASH_CANCELLED").setPackage(packageName))
                 Toast.makeText(this, "SOS cancelled", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Send SOS Now") { _, _ -> sendSOS() }
@@ -461,13 +457,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestSmsPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
-            != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.SEND_SMS),
-                SMS_PERMISSION_REQUEST
-            )
+        val perms = mutableListOf(Manifest.permission.SEND_SMS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) perms += Manifest.permission.POST_NOTIFICATIONS
+        val missing = perms.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missing.toTypedArray(), SMS_PERMISSION_REQUEST)
         }
     }
 
